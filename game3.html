@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phân Loại Phương Tiện</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        box-sizing: border-box;
+      }
+
+      * {
+        font-family: "Nunito", "Arial", sans-serif;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0) rotate(0deg);
+        }
+        25% {
+          transform: translateX(-5px) rotate(-3deg);
+        }
+        75% {
+          transform: translateX(5px) rotate(3deg);
+        }
+      }
+
+      @keyframes celebrate {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+        25% {
+          transform: scale(1.2) rotate(-10deg);
+        }
+        75% {
+          transform: scale(1.2) rotate(10deg);
+        }
+      }
+
+      @keyframes sparkle {
+        0%,
+        100% {
+          opacity: 0;
+          transform: scale(0);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .float-animation {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .bounce-animation {
+        animation: bounce 1.5s ease-in-out infinite;
+      }
+
+      .shake-animation {
+        animation: shake 0.5s ease-in-out;
+      }
+
+      .celebrate-animation {
+        animation: celebrate 0.6s ease-in-out;
+      }
+
+      .vehicle-icon {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+
+      .vehicle-icon:hover {
+        transform: scale(1.1);
+      }
+
+      .vehicle-icon.selected {
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 15px rgba(147, 51, 234, 0.6));
+      }
+
+      .vehicle-icon.dragging {
+        opacity: 0.8;
+        pointer-events: none;
+        z-index: 1000;
+        position: fixed;
+      }
+
+      .drop-zone {
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .drop-zone:hover {
+        filter: brightness(1.05);
+      }
+
+      .drop-zone.highlight {
+        filter: brightness(1.1);
+        box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.3);
+      }
+
+      .sparkle {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        animation: sparkle 1s ease-out forwards;
+        pointer-events: none;
+      }
+
+      .cloud {
+        position: absolute;
+        background: white;
+        border-radius: 50px;
+        opacity: 0.9;
+        animation: float 4s ease-in-out infinite;
+      }
+
+      .wave {
+        position: absolute;
+        width: 100%;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: float 3s ease-in-out infinite;
+      }
+    </style>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  </head>
+  <body class="h-full overflow-auto">
+    <div
+      id="app"
+      class="min-h-full w-full flex flex-col"
+      style="background: linear-gradient(180deg, #fff5e6 0%, #ffe8cc 100%)"
+    >
+      <!-- Header with Back Button -->
+      <div
+        class="relative py-4 px-4"
+        style="background: linear-gradient(135deg, #ffb6c1 0%, #ffa0b8 100%)"
+      >
+        <!-- Back to Home Button -->
+        <a
+          href="index.html"
+          class="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-white/90 hover:bg-white text-purple-600 font-extrabold px-4 py-2 rounded-full shadow-lg transition-all hover:scale-105"
+          title="Về trang chủ"
+        >
+          <span class="text-2xl">⬅️</span>
+          <span class="hidden md:inline">Trang chủ</span>
+        </a>
+
+        <!-- Title -->
+        <div class="text-center">
+          <h1
+            id="game-title"
+            class="text-3xl md:text-4xl font-extrabold text-white drop-shadow-lg bounce-animation"
+          >
+            🎮 Phân Loại Phương Tiện 🎮
+          </h1>
+          <p
+            id="instruction-text"
+            class="text-lg md:text-xl text-white mt-2 font-bold drop-shadow"
+          >
+            Nhấp chọn phương tiện và đặt vào đúng nơi nhé! ✨
+          </p>
+        </div>
+      </div>
+
+      <!-- Game Area - 3 zones -->
+      <div class="flex-1 flex flex-col">
+        <!-- SKY ZONE (1/3) -->
+        <div
+          id="sky-zone"
+          class="drop-zone relative"
+          style="
+            flex: 1;
+            background: linear-gradient(180deg, #87ceeb 0%, #b0e0e6 100%);
+            position: relative;
+            overflow: hidden;
+          "
+        >
+          <!-- Clouds -->
+          <div
+            class="cloud"
+            style="width: 80px; height: 30px; top: 15%; left: 10%"
+          >
+            <div
+              style="
+                position: absolute;
+                width: 35px;
+                height: 35px;
+                background: white;
+                border-radius: 50%;
+                top: -15px;
+                left: 10px;
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                width: 45px;
+                height: 45px;
+                background: white;
+                border-radius: 50%;
+                top: -20px;
+                left: 25px;
+              "
+            ></div>
+          </div>
+          <div
+            class="cloud"
+            style="
+              width: 100px;
+              height: 35px;
+              top: 40%;
+              right: 15%;
+              animation-delay: 1s;
+            "
+          >
+            <div
+              style="
+                position: absolute;
+                width: 40px;
+                height: 40px;
+                background: white;
+                border-radius: 50%;
+                top: -18px;
+                left: 15px;
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                width: 50px;
+                height: 50px;
+                background: white;
+                border-radius: 50%;
+                top: -23px;
+                left: 35px;
+              "
+            ></div>
+          </div>
+          <div
+            class="cloud"
+            style="
+              width: 70px;
+              height: 28px;
+              top: 65%;
+              left: 25%;
+              animation-delay: 2s;
+            "
+          >
+            <div
+              style="
+                position: absolute;
+                width: 32px;
+                height: 32px;
+                background: white;
+                border-radius: 50%;
+                top: -14px;
+                left: 12px;
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                width: 38px;
+                height: 38px;
+                background: white;
+                border-radius: 50%;
+                top: -17px;
+                left: 28px;
+              "
+            ></div>
+          </div>
+          <!-- Sun -->
+          <div
+            class="absolute top-4 right-8 w-16 h-16 md:w-20 md:h-20 bg-yellow-300 rounded-full bounce-animation"
+            style="box-shadow: 0 0 40px rgba(251, 191, 36, 0.5)"
+          >
+            <div class="absolute inset-2 bg-yellow-200 rounded-full"></div>
+          </div>
+          <!-- Birds -->
+          <div
+            class="absolute top-12 left-1/4 text-2xl md:text-3xl float-animation"
+            style="animation-delay: 0.5s"
+          >
+            🕊️
+          </div>
+          <div
+            class="absolute top-24 right-1/3 text-xl md:text-2xl float-animation"
+            style="animation-delay: 1.5s"
+          >
+            🐦
+          </div>
+          <!-- Zone Label -->
+          <div
+            class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-80 rounded-full px-6 py-2 shadow-lg"
+            style="z-index: 10"
+          >
+            <p class="text-xl md:text-2xl font-extrabold text-blue-600">
+              ☁️ Đường Hàng Không
+            </p>
+          </div>
+          <!-- Dropped vehicles container - left aligned, horizontal -->
+          <div
+            id="sky-vehicles"
+            class="absolute left-4 top-1/2 transform -translate-y-1/2 flex items-center gap-4 pointer-events-none"
+            style="max-width: calc(100% - 2rem); flex-wrap: wrap"
+          ></div>
+        </div>
+        <!-- LAND ZONE (1/3) -->
+        <div
+          id="land-zone"
+          class="drop-zone relative"
+          style="
+            flex: 1;
+            background: linear-gradient(180deg, #90ee90 0%, #98d8a0 100%);
+            position: relative;
+            overflow: hidden;
+          "
+        >
+          <!-- Road -->
+          <div
+            class="absolute inset-x-0 top-1/2 transform -translate-y-1/2"
+            style="
+              height: 35%;
+              background: linear-gradient(180deg, #696969 0%, #808080 100%);
+              border-top: 4px dashed #ffd700;
+              border-bottom: 4px solid #555;
+            "
+          >
+            <!-- Road markings -->
+            <div
+              class="absolute top-1/2 left-0 right-0 h-1 flex gap-8"
+              style="transform: translateY(-50%)"
+            >
+              <div class="flex-1 max-w-16 h-2 bg-white opacity-70"></div>
+              <div class="flex-1 max-w-16 h-2 bg-white opacity-70"></div>
+              <div class="flex-1 max-w-16 h-2 bg-white opacity-70"></div>
+              <div class="flex-1 max-w-16 h-2 bg-white opacity-70"></div>
+              <div class="flex-1 max-w-16 h-2 bg-white opacity-70"></div>
+            </div>
+          </div>
+          <!-- Trees -->
+          <div
+            class="absolute bottom-8 left-8 text-4xl md:text-5xl float-animation"
+          >
+            🌳
+          </div>
+          <div
+            class="absolute top-8 left-16 text-3xl md:text-4xl float-animation"
+            style="animation-delay: 0.8s"
+          >
+            🌲
+          </div>
+          <div
+            class="absolute bottom-12 right-12 text-4xl md:text-5xl float-animation"
+            style="animation-delay: 1.2s"
+          >
+            🌳
+          </div>
+          <div
+            class="absolute top-12 right-20 text-3xl md:text-4xl float-animation"
+            style="animation-delay: 0.4s"
+          >
+            🌲
+          </div>
+          <!-- Zone Label -->
+          <div
+            class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-90 rounded-full px-6 py-2 shadow-lg"
+            style="z-index: 10"
+          >
+            <p class="text-xl md:text-2xl font-extrabold text-green-700">
+              🚗 Đường Bộ
+            </p>
+          </div>
+          <!-- Dropped vehicles container - left aligned, horizontal -->
+          <div
+            id="land-vehicles"
+            class="absolute left-4 top-1/2 transform -translate-y-1/2 flex items-center gap-4 pointer-events-none"
+            style="max-width: calc(100% - 2rem); flex-wrap: wrap"
+          ></div>
+        </div>
+        <!-- WATER ZONE (1/3) -->
+        <div
+          id="water-zone"
+          class="drop-zone relative"
+          style="
+            flex: 1;
+            background: linear-gradient(180deg, #4fc3f7 0%, #29b6f6 100%);
+            position: relative;
+            overflow: hidden;
+          "
+        >
+          <!-- Waves -->
+          <div
+            class="wave"
+            style="top: 20%; left: -10%; width: 120%; animation-delay: 0s"
+          ></div>
+          <div
+            class="wave"
+            style="top: 45%; left: -15%; width: 130%; animation-delay: 1s"
+          ></div>
+          <div
+            class="wave"
+            style="top: 70%; left: -12%; width: 125%; animation-delay: 2s"
+          ></div>
+          <!-- Fish -->
+          <div
+            class="absolute top-16 left-12 text-3xl md:text-4xl float-animation"
+          >
+            🐟
+          </div>
+          <div
+            class="absolute top-32 right-16 text-2xl md:text-3xl float-animation"
+            style="animation-delay: 1s"
+          >
+            🐠
+          </div>
+          <div
+            class="absolute bottom-24 left-20 text-3xl md:text-4xl float-animation"
+            style="animation-delay: 1.5s"
+          >
+            🐡
+          </div>
+          <!-- Zone Label -->
+          <div
+            class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-90 rounded-full px-6 py-2 shadow-lg"
+            style="z-index: 10"
+          >
+            <p class="text-xl md:text-2xl font-extrabold text-blue-700">
+              🌊 Đường Thuỷ
+            </p>
+          </div>
+          <!-- Dropped vehicles container - left aligned, horizontal -->
+          <div
+            id="water-vehicles"
+            class="absolute left-4 top-1/2 transform -translate-y-1/2 flex items-center gap-4 pointer-events-none"
+            style="max-width: calc(100% - 2rem); flex-wrap: wrap"
+          ></div>
+        </div>
+      </div>
+      <!-- Vehicle Selection Bar -->
+      <div
+        class="bg-white py-4 px-4 shadow-2xl"
+        style="border-top: 4px solid #ffb6c1"
+      >
+        <div class="flex justify-around items-center max-w-5xl mx-auto gap-2">
+          <!-- Airplane -->
+          <div
+            class="vehicle-icon text-center"
+            data-vehicle="airplane"
+            data-zone="sky"
+          >
+            <div
+              class="bg-gradient-to-br from-blue-200 to-blue-300 rounded-3xl w-20 h-20 md:w-24 md:h-24 flex items-center justify-center shadow-lg mx-auto mb-2"
+            >
+              <svg viewbox="0 0 120 100" class="w-14 h-14 md:w-16 md:h-16">
+                <ellipse
+                  cx="58"
+                  cy="48"
+                  rx="32"
+                  ry="12"
+                  fill="#FFFFFF"
+                  stroke="#E0E0E0"
+                  stroke-width="2"
+                  transform="rotate(-5 58 48)"
+                />
+                <ellipse
+                  cx="85"
+                  cy="45"
+                  rx="10"
+                  ry="10"
+                  fill="#E8F4F8"
+                  stroke="#B8D4E0"
+                  stroke-width="1.5"
+                  transform="rotate(-5 85 45)"
+                />
+                <ellipse
+                  cx="55"
+                  cy="50"
+                  rx="35"
+                  ry="8"
+                  fill="#5DADE2"
+                  stroke="#3498DB"
+                  stroke-width="1.5"
+                  opacity="0.95"
+                  transform="rotate(-8 55 50)"
+                />
+                <path
+                  d="M28 48 Q25 45 26 38 Q27 32 30 30 L32 30 Q33 35 32 42 Q31 46 30 48 Z"
+                  fill="#5DADE2"
+                  stroke="#3498DB"
+                  stroke-width="1.5"
+                  transform="rotate(-5 30 40)"
+                />
+                <ellipse
+                  cx="28"
+                  cy="49"
+                  rx="10"
+                  ry="3"
+                  fill="#5DADE2"
+                  stroke="#3498DB"
+                  stroke-width="1"
+                  opacity="0.9"
+                  transform="rotate(-8 28 49)"
+                />
+              </svg>
+            </div>
+            <p class="text-base md:text-lg font-bold text-gray-700">Máy bay</p>
+          </div>
+          <!-- Ambulance -->
+          <div
+            class="vehicle-icon text-center"
+            data-vehicle="ambulance"
+            data-zone="land"
+          >
+            <div
+              class="bg-gradient-to-br from-red-200 to-red-300 rounded-3xl w-20 h-20 md:w-24 md:h-24 flex items-center justify-center shadow-lg mx-auto mb-2"
+            >
+              <svg viewbox="0 0 100 100" class="w-14 h-14 md:w-16 md:h-16">
+                <rect
+                  x="10"
+                  y="35"
+                  width="75"
+                  height="35"
+                  rx="5"
+                  fill="#FFFFFF"
+                  stroke="#E0E0E0"
+                  stroke-width="2"
+                />
+                <path
+                  d="M70 35 L70 30 Q80 28 85 35 L85 70 L70 70 Z"
+                  fill="#FFFFFF"
+                  stroke="#E0E0E0"
+                  stroke-width="2"
+                />
+                <rect
+                  x="30"
+                  y="42"
+                  width="20"
+                  height="6"
+                  fill="#FF0000"
+                  rx="1"
+                />
+                <rect
+                  x="37"
+                  y="35"
+                  width="6"
+                  height="20"
+                  fill="#FF0000"
+                  rx="1"
+                />
+                <circle cx="25" cy="72" r="10" fill="#333" />
+                <circle cx="72" cy="72" r="10" fill="#333" />
+                <rect
+                  x="35"
+                  y="28"
+                  width="12"
+                  height="8"
+                  rx="2"
+                  fill="#FF4444"
+                />
+              </svg>
+            </div>
+            <p class="text-base md:text-lg font-bold text-gray-700">
+              Xe cứu thương
+            </p>
+          </div>
+          <!-- Train -->
+          <div
+            class="vehicle-icon text-center"
+            data-vehicle="train"
+            data-zone="land"
+          >
+            <div
+              class="bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-3xl w-20 h-20 md:w-24 md:h-24 flex items-center justify-center shadow-lg mx-auto mb-2"
+            >
+              <svg viewbox="0 0 100 100" class="w-14 h-14 md:w-16 md:h-16">
+                <rect
+                  x="5"
+                  y="40"
+                  width="35"
+                  height="30"
+                  rx="5"
+                  fill="#E53935"
+                  stroke="#C62828"
+                  stroke-width="2"
+                />
+                <rect x="12" y="28" width="10" height="15" fill="#333" rx="2" />
+                <circle cx="17" cy="18" r="5" fill="#DDD" opacity="0.8" />
+                <rect
+                  x="42"
+                  y="40"
+                  width="25"
+                  height="30"
+                  rx="3"
+                  fill="#4CAF50"
+                  stroke="#388E3C"
+                  stroke-width="2"
+                />
+                <rect
+                  x="69"
+                  y="40"
+                  width="25"
+                  height="30"
+                  rx="3"
+                  fill="#2196F3"
+                  stroke="#1976D2"
+                  stroke-width="2"
+                />
+                <circle cx="15" cy="72" r="7" fill="#333" />
+                <circle cx="30" cy="72" r="7" fill="#333" />
+                <circle cx="50" cy="72" r="6" fill="#333" />
+                <circle cx="77" cy="72" r="6" fill="#333" />
+              </svg>
+            </div>
+            <p class="text-base md:text-lg font-bold text-gray-700">Xe lửa</p>
+          </div>
+          <!-- Ship -->
+          <div
+            class="vehicle-icon text-center"
+            data-vehicle="ship"
+            data-zone="water"
+          >
+            <div
+              class="bg-gradient-to-br from-cyan-200 to-cyan-300 rounded-3xl w-20 h-20 md:w-24 md:h-24 flex items-center justify-center shadow-lg mx-auto mb-2"
+            >
+              <svg viewbox="0 0 100 100" class="w-14 h-14 md:w-16 md:h-16">
+                <path
+                  d="M0 75 Q10 70 20 75 Q30 80 40 75 Q50 70 60 75 Q70 80 80 75 Q90 70 100 75 L100 100 L0 100 Z"
+                  fill="#4FC3F7"
+                  opacity="0.5"
+                />
+                <path
+                  d="M10 70 L20 45 L80 45 L90 70 Q50 75 10 70"
+                  fill="#E53935"
+                  stroke="#C62828"
+                  stroke-width="2"
+                />
+                <rect
+                  x="30"
+                  y="20"
+                  width="40"
+                  height="22"
+                  rx="3"
+                  fill="#FFFFFF"
+                  stroke="#E0E0E0"
+                  stroke-width="2"
+                />
+                <circle cx="40" cy="30" r="5" fill="#87CEEB" />
+                <circle cx="55" cy="30" r="5" fill="#87CEEB" />
+                <rect x="62" y="8" width="10" height="14" fill="#FFD700" />
+                <line
+                  x1="75"
+                  y1="20"
+                  x2="75"
+                  y2="5"
+                  stroke="#8B4513"
+                  stroke-width="2"
+                />
+                <path d="M75 5 L88 10 L75 15 Z" fill="#FF5722" />
+              </svg>
+            </div>
+            <p class="text-base md:text-lg font-bold text-gray-700">Tàu thủy</p>
+          </div>
+          <!-- Car -->
+          <div
+            class="vehicle-icon text-center"
+            data-vehicle="car"
+            data-zone="land"
+          >
+            <div
+              class="bg-gradient-to-br from-green-200 to-green-300 rounded-3xl w-20 h-20 md:w-24 md:h-24 flex items-center justify-center shadow-lg mx-auto mb-2"
+            >
+              <svg viewbox="0 0 100 100" class="w-14 h-14 md:w-16 md:h-16">
+                <path
+                  d="M15 55 L15 70 L85 70 L85 55 L75 55 L70 40 L30 40 L25 55 Z"
+                  fill="#4CAF50"
+                  stroke="#388E3C"
+                  stroke-width="2"
+                />
+                <path
+                  d="M30 40 L35 28 L65 28 L70 40 Z"
+                  fill="#4CAF50"
+                  stroke="#388E3C"
+                  stroke-width="2"
+                />
+                <path d="M33 40 L37 30 L48 30 L48 40 Z" fill="#87CEEB" />
+                <path d="M52 40 L52 30 L63 30 L67 40 Z" fill="#87CEEB" />
+                <circle cx="28" cy="72" r="12" fill="#333" />
+                <circle cx="72" cy="72" r="12" fill="#333" />
+              </svg>
+            </div>
+            <p class="text-base md:text-lg font-bold text-gray-700">Ô tô</p>
+          </div>
+        </div>
+      </div>
+      <!-- Feedback Overlay -->
+      <div
+        id="feedback-overlay"
+        class="hidden fixed inset-0 flex items-center justify-center pointer-events-none"
+        style="z-index: 2000"
+      >
+        <div
+          id="feedback-content"
+          class="bg-white rounded-3xl shadow-2xl px-12 py-8 text-center transform scale-0 transition-transform duration-300"
+        ></div>
+      </div>
+
+      <!-- Sound Effects -->
+      <audio id="sound-correct" src="correct.mp3" preload="auto"></audio>
+      <audio id="sound-error" src="error.mp3" preload="auto"></audio>
+
+      <!-- Sparkle Container -->
+      <div
+        id="sparkle-container"
+        class="fixed inset-0 pointer-events-none"
+        style="z-index: 1500"
+      ></div>
+    </div>
+    <script>
+      const defaultConfig = {
+        game_title: "🎮 Phân Loại Phương Tiện 🎮",
+        instruction_text: "Nhấp chọn phương tiện và đặt vào đúng nơi nhé! ✨",
+      };
+
+      let config = { ...defaultConfig };
+
+      // Game state
+      let selectedVehicle = null;
+      let draggedElement = null;
+      let clickCount = 0;
+      let clickTimer = null;
+      let placedVehicles = {
+        sky: [],
+        land: [],
+        water: [],
+      };
+
+      // Sound effects
+      const correctSound = document.getElementById("sound-correct");
+      const errorSound = document.getElementById("sound-error");
+
+      function playSound(type) {
+        try {
+          const sound = type === "correct" ? correctSound : errorSound;
+          sound.currentTime = 0; // reset để bấm liên tục không bị trễ
+          sound.play();
+        } catch (e) {
+          console.warn("Sound play blocked:", e);
+        }
+      }
+
+      // Vehicle icons data
+      const vehicleIcons = document.querySelectorAll(".vehicle-icon");
+      const dropZones = document.querySelectorAll(".drop-zone");
+
+      // Handle vehicle selection
+      vehicleIcons.forEach((icon) => {
+        icon.addEventListener("click", (e) => {
+          e.stopPropagation();
+
+          // Check if already placed
+          const vehicleType = icon.dataset.vehicle;
+          const alreadyPlaced = Object.values(placedVehicles)
+            .flat()
+            .includes(vehicleType);
+
+          if (alreadyPlaced) {
+            return;
+          }
+
+          clickCount++;
+
+          if (clickCount === 1) {
+            // First click - select vehicle
+            clickTimer = setTimeout(() => {
+              clickCount = 0;
+            }, 300);
+
+            // Deselect previous
+            vehicleIcons.forEach((v) => v.classList.remove("selected"));
+
+            // Select current
+            icon.classList.add("selected");
+            selectedVehicle = icon;
+
+            // Start following mouse
+            document.addEventListener("mousemove", followMouse);
+            document.addEventListener("touchmove", followTouch);
+          } else if (clickCount === 2) {
+            // Double click - deselect
+            clearTimeout(clickTimer);
+            clickCount = 0;
+
+            icon.classList.remove("selected");
+            selectedVehicle = null;
+
+            document.removeEventListener("mousemove", followMouse);
+            document.removeEventListener("touchmove", followTouch);
+
+            if (draggedElement) {
+              draggedElement.remove();
+              draggedElement = null;
+            }
+          }
+        });
+      });
+
+      // Follow mouse
+      function followMouse(e) {
+        if (!selectedVehicle) return;
+
+        if (!draggedElement) {
+          draggedElement = selectedVehicle.cloneNode(true);
+          draggedElement.classList.add("dragging");
+          draggedElement.style.pointerEvents = "none";
+          document.body.appendChild(draggedElement);
+        }
+
+        draggedElement.style.left = e.clientX - 40 + "px";
+        draggedElement.style.top = e.clientY - 40 + "px";
+      }
+
+      // Follow touch
+      function followTouch(e) {
+        if (!selectedVehicle) return;
+
+        const touch = e.touches[0];
+
+        if (!draggedElement) {
+          draggedElement = selectedVehicle.cloneNode(true);
+          draggedElement.classList.add("dragging");
+          draggedElement.style.pointerEvents = "none";
+          document.body.appendChild(draggedElement);
+        }
+
+        draggedElement.style.left = touch.clientX - 40 + "px";
+        draggedElement.style.top = touch.clientY - 40 + "px";
+      }
+
+      // Handle drop zone clicks
+      dropZones.forEach((zone) => {
+        zone.addEventListener("click", (e) => {
+          if (!selectedVehicle) return;
+
+          const vehicleType = selectedVehicle.dataset.vehicle;
+          const correctZone = selectedVehicle.dataset.zone;
+          const clickedZone = zone.id.replace("-zone", "");
+
+          // Clean up dragging
+          document.removeEventListener("mousemove", followMouse);
+          document.removeEventListener("touchmove", followTouch);
+
+          if (draggedElement) {
+            draggedElement.remove();
+            draggedElement = null;
+          }
+
+          clickCount = 0;
+
+          if (correctZone === clickedZone) {
+            playSound("correct");
+            // CORRECT!
+            showFeedback(true, vehicleType);
+            placeVehicleInZone(selectedVehicle, clickedZone);
+
+            // Hide from selection bar
+            selectedVehicle.style.opacity = "0.3";
+            selectedVehicle.style.pointerEvents = "none";
+            selectedVehicle.classList.remove("selected");
+
+            // Add to placed list
+            placedVehicles[clickedZone].push(vehicleType);
+          } else {
+            playSound("error");
+            // WRONG!
+            showFeedback(false, vehicleType);
+            selectedVehicle.classList.add("shake-animation");
+            setTimeout(() => {
+              selectedVehicle.classList.remove("shake-animation");
+            }, 500);
+          }
+
+          selectedVehicle.classList.remove("selected");
+          selectedVehicle = null;
+        });
+      });
+
+      // Place vehicle in zone
+      function placeVehicleInZone(vehicleIcon, zoneName) {
+        const container = document.getElementById(`${zoneName}-vehicles`);
+        const clone = vehicleIcon.cloneNode(true);
+        clone.classList.remove("selected", "dragging");
+        clone.classList.add("celebrate-animation");
+        clone.style.position = "relative";
+        clone.style.pointerEvents = "auto";
+        clone.style.opacity = "1";
+        clone.style.flexShrink = "0";
+
+        container.appendChild(clone);
+
+        // Sparkles
+        createSparkles(container);
+      }
+
+      // Show feedback
+      function showFeedback(correct, vehicleName) {
+        const overlay = document.getElementById("feedback-overlay");
+        const content = document.getElementById("feedback-content");
+
+        const vehicleNames = {
+          airplane: "Máy bay",
+          ambulance: "Xe cứu thương",
+          train: "Xe lửa",
+          ship: "Tàu thủy",
+          car: "Ô tô",
+        };
+
+        if (correct) {
+          content.innerHTML = `
+          <div class="text-7xl mb-4">🎉</div>
+          <h2 class="text-4xl font-extrabold text-green-600 mb-2">Giỏi lắm!</h2>
+          <p class="text-2xl text-gray-700">${vehicleNames[vehicleName]} đúng rồi! 🌟</p>
+        `;
+          content.style.background =
+            "linear-gradient(135deg, #D4FFDE 0%, #B9F6CA 100%)";
+        } else {
+          content.innerHTML = `
+          <div class="text-7xl mb-4">😊</div>
+          <h2 class="text-4xl font-extrabold text-orange-600 mb-2">Thử lại nào!</h2>
+          <p class="text-2xl text-gray-700">${vehicleNames[vehicleName]} chưa đúng chỗ nè! 💪</p>
+        `;
+          content.style.background =
+            "linear-gradient(135deg, #FFE0B2 0%, #FFCCBC 100%)";
+        }
+
+        overlay.classList.remove("hidden");
+        setTimeout(() => {
+          content.style.transform = "scale(1)";
+        }, 10);
+
+        setTimeout(() => {
+          content.style.transform = "scale(0)";
+          setTimeout(() => {
+            overlay.classList.add("hidden");
+          }, 300);
+        }, 2000);
+      }
+
+      // Create sparkles
+      function createSparkles(container) {
+        const colors = ["#FFD700", "#FF69B4", "#87CEEB", "#98FB98", "#FFA500"];
+        const rect = container.getBoundingClientRect();
+        const sparkleContainer = document.getElementById("sparkle-container");
+
+        for (let i = 0; i < 15; i++) {
+          setTimeout(() => {
+            const sparkle = document.createElement("div");
+            sparkle.className = "sparkle";
+            sparkle.style.left =
+              rect.left + rect.width / 2 + (Math.random() - 0.5) * 200 + "px";
+            sparkle.style.top =
+              rect.top + rect.height / 2 + (Math.random() - 0.5) * 200 + "px";
+            sparkle.style.background =
+              colors[Math.floor(Math.random() * colors.length)];
+            sparkle.textContent = ["⭐", "✨", "💫", "🌟"][
+              Math.floor(Math.random() * 4)
+            ];
+            sparkle.style.fontSize = "20px";
+
+            sparkleContainer.appendChild(sparkle);
+
+            setTimeout(() => sparkle.remove(), 1000);
+          }, i * 50);
+        }
+      }
+
+      // Element SDK
+      async function onConfigChange(newConfig) {
+        config = { ...defaultConfig, ...newConfig };
+
+        const titleEl = document.getElementById("game-title");
+        if (titleEl) {
+          titleEl.textContent = config.game_title || defaultConfig.game_title;
+        }
+
+        const instructionEl = document.getElementById("instruction-text");
+        if (instructionEl) {
+          instructionEl.textContent =
+            config.instruction_text || defaultConfig.instruction_text;
+        }
+      }
+
+      function mapToCapabilities(config) {
+        return {
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined,
+        };
+      }
+
+      function mapToEditPanelValues(config) {
+        return new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          [
+            "instruction_text",
+            config.instruction_text || defaultConfig.instruction_text,
+          ],
+        ]);
+      }
+
+      // Initialize SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues,
+        });
+      }
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'9c00f9ef74eba3cf',t:'MTc2ODc2OTU0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
